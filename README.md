@@ -7,8 +7,8 @@
 | 项目 | 值 |
 |---|---|
 | 应用名称 | TypingMeans |
-| 包名 | `com.xiaoxlh.imeswich` |
-| 版本 | 3.1.0 (versionCode 8) |
+| 包名 | `com.xiaoxlh.typingmeans` |
+| 版本 | 3.1.1 (versionCode 8) |
 | 强调色 | `#FF5454`（选中文字 `#2B0B0B`） |
 | 最低系统 | Android 8.0 (API 26) |
 | 目标系统 | Android 16 (targetSdk 36) |
@@ -28,16 +28,16 @@
 
 ```bash
 # 1. 安装
-adb install -r TypingMeans-v3.1.0.apk
+adb install -r TypingMeans-v3.1.1.apk
 
 # 2. 电脑 ADB 授权（只需一次，重启后持续有效）
-adb shell pm grant com.xiaoxlh.imeswich android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
 ```
 
 无电脑环境可在手表连接 Wi-Fi 后，通过 Shizuku 或本机 Shell 执行：
 
 ```bash
-pm grant com.xiaoxlh.imeswich android.permission.WRITE_SECURE_SETTINGS
+pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
 ```
 
 ## 技术栈
