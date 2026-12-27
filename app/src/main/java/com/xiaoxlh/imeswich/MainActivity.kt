@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
@@ -21,12 +22,14 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.xiaoxlh.imeswich.core.AppPreferences
 import com.xiaoxlh.imeswich.core.ImeItem
 import com.xiaoxlh.imeswich.core.ImeRepository
+import com.xiaoxlh.imeswich.core.ShizukuHelper
 import com.xiaoxlh.imeswich.ui.i18n.AppLanguage
 import com.xiaoxlh.imeswich.ui.i18n.LocalStrings
 import com.xiaoxlh.imeswich.ui.i18n.resolveStrings
 import com.xiaoxlh.imeswich.ui.navigation.TypingMeansNavHost
 import com.xiaoxlh.imeswich.ui.screens.REPO_URL
 import com.xiaoxlh.imeswich.ui.theme.TypingMeansTheme
+import rikka.shizuku.Shizuku
 
 class MainActivity : ComponentActivity() {
 
@@ -44,22 +47,99 @@ class MainActivity : ComponentActivity() {
             val strings = remember(language) { resolveStrings(language) }
             var capabilities by remember { mutableStateOf(ImeRepository.capabilities(this)) }
             var imes by remember { mutableStateOf(ImeRepository.collectImes(this)) }
+            var isGrantingViaShizuku by remember { mutableStateOf(false) }
 
             fun refreshState() {
                 capabilities = ImeRepository.capabilities(this)
                 imes = ImeRepository.collectImes(this)
             }
 
+            fun runShizukuGrant() {
+                if (isGrantingViaShizuku) return
+                isGrantingViaShizuku = true
+                ShizukuHelper.grantWriteSecureSettings(this) { granted ->
+                    isGrantingViaShizuku = false
+                    if (isFinishing || isDestroyed) return@grantWriteSecureSettings
+                    refreshState()
+                    Toast.makeText(
+                        this,
+                        if (granted) strings.shizukuGrantedToast else strings.shizukuFailedToast,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+
+            fun grantViaShizuku() {
+                if (isGrantingViaShizuku) return
+                if (!ShizukuHelper.isBinderAlive()) {
+                    refreshState()
+                    Toast.makeText(this, strings.shizukuFailedToast, Toast.LENGTH_SHORT).show()
+                    return
+                }
+                if (ShizukuHelper.hasPermission()) {
+                    runShizukuGrant()
+                } else {
+                    if (!ShizukuHelper.requestPermission(ShizukuHelper.REQUEST_CODE_PERMISSION)) {
+                        Toast.makeText(this, strings.shizukuFailedToast, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+
             val lifecycleOwner = LocalLifecycleOwner.current
-            DisposableEffect(lifecycleOwner) {
+            DisposableEffect(lifecycleOwner, strings) {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
                         refreshState()
                     }
                 }
+                val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) refreshState()
+                    }
+                }
+                val binderDeadListener = Shizuku.OnBinderDeadListener {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            isGrantingViaShizuku = false
+                            refreshState()
+                        }
+                    }
+                }
+                val permissionResultListener =
+                    Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+                        if (requestCode == ShizukuHelper.REQUEST_CODE_PERMISSION) {
+                            runOnUiThread {
+                                if (isFinishing || isDestroyed) return@runOnUiThread
+                                refreshState()
+                                if (grantResult == PackageManager.PERMISSION_GRANTED) {
+                                    runShizukuGrant()
+                                } else {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        strings.shizukuDeniedToast,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+
                 lifecycleOwner.lifecycle.addObserver(observer)
+                try {
+                    Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+                    Shizuku.addBinderDeadListener(binderDeadListener)
+                    Shizuku.addRequestPermissionResultListener(permissionResultListener)
+                } catch (_: Exception) {
+                }
+
                 onDispose {
                     lifecycleOwner.lifecycle.removeObserver(observer)
+                    try {
+                        Shizuku.removeBinderReceivedListener(binderReceivedListener)
+                        Shizuku.removeBinderDeadListener(binderDeadListener)
+                        Shizuku.removeRequestPermissionResultListener(permissionResultListener)
+                    } catch (_: Exception) {
+                    }
                 }
             }
 
@@ -136,12 +216,15 @@ class MainActivity : ComponentActivity() {
                         versionLabel = versionLabel,
                         packageName = pkgName,
                         language = language,
+                        isGrantingViaShizuku = isGrantingViaShizuku,
                         onSwitchIme = ::switchIme,
                         onOpenPicker = {
                             if (!ImeRepository.showSystemPicker(this)) {
                                 Toast.makeText(this, strings.pickerUnavailable, Toast.LENGTH_LONG).show()
                             }
                         },
+                        onGrantViaShizuku = ::grantViaShizuku,
+                        onOpenShizuku = { ShizukuHelper.openShizukuApp(this) },
                         onCopyCommand = ::copyCommand,
                         onOpenRepo = ::openRepo,
                         onSelectLanguage = ::selectLanguage

@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -16,13 +18,18 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.FilledTonalButton
+import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.SurfaceTransformation
 import androidx.wear.compose.material3.Text
 import androidx.wear.compose.material3.lazy.transformedHeight
+import com.xiaoxlh.imeswich.R
 import com.xiaoxlh.imeswich.core.DeviceCapabilities
 import com.xiaoxlh.imeswich.core.ImeRepository
 import com.xiaoxlh.imeswich.ui.components.AdaptiveScreenScaffold
@@ -36,6 +43,9 @@ import com.xiaoxlh.imeswich.ui.theme.rememberAdaptiveTransformationSpec
 fun SetupScreen(
     metrics: WatchMetrics,
     capabilities: DeviceCapabilities,
+    isGrantingViaShizuku: Boolean = false,
+    onGrantViaShizuku: () -> Unit = {},
+    onOpenShizuku: () -> Unit = {},
     onCopyCommand: (label: String, command: String) -> Unit
 ) {
     val strings = LocalStrings.current
@@ -53,6 +63,18 @@ fun SetupScreen(
         capabilities.hasRoot -> strings.nextRoot
         capabilities.isWifiConnected -> strings.nextWifi
         else -> strings.nextNeedWifi
+    }
+
+    val shizukuStatusText = when {
+        capabilities.shizukuRunning -> strings.shizukuRunning
+        capabilities.shizukuInstalled -> strings.shizukuInstalled
+        else -> strings.shizukuMissing
+    }
+
+    val shizukuStatusColor = when {
+        capabilities.shizukuRunning -> TypingMeansColors.Success
+        capabilities.shizukuInstalled -> TypingMeansColors.Warning
+        else -> TypingMeansColors.OnSurfaceVariant
     }
 
     AdaptiveScreenScaffold(
@@ -148,6 +170,18 @@ fun SetupScreen(
                             style = MaterialTheme.typography.bodyExtraSmall
                         )
                         Text(
+                            text = buildAnnotatedString {
+                                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = TypingMeansColors.OnSurface)) {
+                                    append(strings.shizukuLabel)
+                                }
+                                append("  ")
+                                withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = shizukuStatusColor)) {
+                                    append(shizukuStatusText)
+                                }
+                            },
+                            style = MaterialTheme.typography.bodyExtraSmall
+                        )
+                        Text(
                             text = nextHint,
                             style = MaterialTheme.typography.bodySmall,
                             color = statusAccent
@@ -160,6 +194,71 @@ fun SetupScreen(
                             )
                         }
                     }
+                }
+            }
+
+            if (!capabilities.hasWritePermission && capabilities.shizukuRunning) {
+                item(key = "shizuku_grant") {
+                    Button(
+                        onClick = onGrantViaShizuku,
+                        enabled = !isGrantingViaShizuku,
+                        transformation = SurfaceTransformation(spec),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TypingMeansColors.Brand,
+                            contentColor = TypingMeansColors.OnBrand
+                        ),
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_check),
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = if (isGrantingViaShizuku) {
+                                    strings.grantingViaShizuku
+                                } else {
+                                    strings.grantViaShizuku
+                                },
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, spec)
+                    )
+                }
+            } else if (!capabilities.hasWritePermission && capabilities.shizukuInstalled) {
+                item(key = "shizuku_open") {
+                    FilledTonalButton(
+                        onClick = onOpenShizuku,
+                        transformation = SurfaceTransformation(spec),
+                        border = BorderStroke(1.dp, TypingMeansColors.OutlineVariant),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = TypingMeansColors.SurfaceHigh,
+                            contentColor = TypingMeansColors.OnSurface
+                        ),
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_link),
+                                contentDescription = null,
+                                tint = TypingMeansColors.Brand,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        },
+                        label = {
+                            Text(
+                                text = strings.openShizuku,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .transformedHeight(this, spec)
+                    )
                 }
             }
 

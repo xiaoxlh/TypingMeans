@@ -23,7 +23,10 @@ data class ImeItem(
 data class DeviceCapabilities(
     val hasWritePermission: Boolean = false,
     val hasRoot: Boolean = false,
-    val isWifiConnected: Boolean = false
+    val isWifiConnected: Boolean = false,
+    val shizukuInstalled: Boolean = false,
+    val shizukuRunning: Boolean = false,
+    val shizukuAuthorized: Boolean = false
 )
 
 enum class SwitchOutcome {
@@ -53,11 +56,17 @@ object ImeRepository {
         "/data/adb/ap/bin/su"
     )
 
-    fun capabilities(context: Context): DeviceCapabilities = DeviceCapabilities(
-        hasWritePermission = hasWritePermission(context),
-        hasRoot = hasSuBinary(),
-        isWifiConnected = isWifiConnected(context)
-    )
+    fun capabilities(context: Context): DeviceCapabilities {
+        val shizukuRunning = ShizukuHelper.isBinderAlive()
+        return DeviceCapabilities(
+            hasWritePermission = hasWritePermission(context),
+            hasRoot = hasSuBinary(),
+            isWifiConnected = isWifiConnected(context),
+            shizukuInstalled = ShizukuHelper.isInstalled(context),
+            shizukuRunning = shizukuRunning,
+            shizukuAuthorized = shizukuRunning && ShizukuHelper.hasPermission()
+        )
+    }
 
     fun hasWritePermission(context: Context): Boolean = try {
         context.checkSelfPermission(PERM_WRITE_SECURE_SETTINGS) ==

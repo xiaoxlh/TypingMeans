@@ -73,6 +73,12 @@ private val bundledNotices = listOf(
         notice = "Compatibility bridge by Star-ZER0 (github.com/Star-ZER0/cnwearoverlay)"
     ),
     OpenSourceDependency(
+        name = "Shizuku API & Provider",
+        version = "13.1.5",
+        license = "Apache License 2.0",
+        notice = "Privileged API by RikkaApps (github.com/RikkaApps/Shizuku-API)"
+    ),
+    OpenSourceDependency(
         name = "Material Symbols Rounded",
         version = "Icon set",
         license = "Apache License 2.0",

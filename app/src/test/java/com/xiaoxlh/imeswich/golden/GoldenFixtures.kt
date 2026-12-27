@@ -63,13 +63,19 @@ object GoldenFixtures {
     val capsGranted = DeviceCapabilities(
         hasWritePermission = true,
         hasRoot = false,
-        isWifiConnected = true
+        isWifiConnected = true,
+        shizukuInstalled = true,
+        shizukuRunning = true,
+        shizukuAuthorized = true
     )
 
     val capsUngranted = DeviceCapabilities(
         hasWritePermission = false,
         hasRoot = false,
-        isWifiConnected = true
+        isWifiConnected = true,
+        shizukuInstalled = true,
+        shizukuRunning = true,
+        shizukuAuthorized = false
     )
 
     @Composable
@@ -105,7 +111,7 @@ object GoldenFixtures {
             )
             "05_about" -> AboutScreen(
                 metrics = metrics,
-                versionLabel = "3.0.0 (7)",
+                versionLabel = "3.1.0 (8)",
                 packageName = "com.xiaoxlh.imeswich",
                 language = AppLanguage.ZH,
                 onOpenRepo = {},
