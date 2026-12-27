@@ -1,0 +1,7 @@
+# Copy to local.properties (gitignored) and fill in your own signing values.
+# sdk.dir=/path/to/Android/Sdk
+
+RELEASE_STORE_FILE=
+RELEASE_STORE_PASSWORD=
+RELEASE_KEY_ALIAS=
+RELEASE_KEY_PASSWORD=
