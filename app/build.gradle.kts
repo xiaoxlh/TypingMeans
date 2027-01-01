@@ -33,8 +33,8 @@ android {
         applicationId = "com.xiaoxlh.typingmeans"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "3.1.1"
+        versionCode = 10
+        versionName = "3.1.2"
     }
 
     androidResources {

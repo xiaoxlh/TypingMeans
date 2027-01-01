@@ -45,7 +45,7 @@ Many Android smartwatches (both Wear OS and non-Wear OS Chinese watches) strip o
 
 ```bash
 # 1. Install the APK from Releases
-adb install -r TypingMeans-v3.1.1.apk
+adb install -r TypingMeans-v3.1.2.apk
 
 # 2. Grant WRITE_SECURE_SETTINGS once via ADB (persists across reboots)
 adb shell pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
@@ -69,7 +69,7 @@ pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
 |---|---|
 | 应用名称 | TypingMeans |
 | 包名 | `com.xiaoxlh.typingmeans` |
-| 当前版本 | 3.1.1 (versionCode 9) |
+| 当前版本 | 3.1.2 (versionCode 10) |
 | 强调色 | `#FF5454`（高对比文字 `#2B0B0B`） |
 | 最低系统 | Android 8.0 (API 26) |
 | 目标系统 | Android 16 (targetSdk 36) |
@@ -89,7 +89,7 @@ pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
 
 ```bash
 # 1. 安装
-adb install -r TypingMeans-v3.1.1.apk
+adb install -r TypingMeans-v3.1.2.apk
 
 # 2. 电脑 ADB 授权（只需一次，重启后持续有效）
 adb shell pm grant com.xiaoxlh.typingmeans android.permission.WRITE_SECURE_SETTINGS
